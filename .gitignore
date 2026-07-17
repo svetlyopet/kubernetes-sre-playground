@@ -1,0 +1,3 @@
+secrets/templates/retail-shop.env
+secrets/templates/observability.env
+clusters/kubeadm/images.env

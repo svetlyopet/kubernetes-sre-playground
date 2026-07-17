@@ -1,0 +1,40 @@
+services:
+  postgresql:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shopuser
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: retailshop
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./apps/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopuser -d retailshop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: postgresql
+      DB_PORT: "5432"
+      DB_NAME: retailshop
+      DB_USER: shopuser
+      DB_PASSWORD: changeme
+      LOG_LEVEL: info
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "8081:8080"
+    depends_on:
+      - backend

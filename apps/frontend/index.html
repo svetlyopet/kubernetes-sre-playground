@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retail Shop — SRE Playground</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 2rem 1.5rem 1rem;
+      border-bottom: 1px solid #334155;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
+    .subtitle { color: var(--muted); margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 999px;
+      background: var(--card);
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+    .dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--bad); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.875rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #334155;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .price { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .error {
+      padding: 1rem;
+      border-radius: 0.75rem;
+      background: #450a0a;
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Retail Shop</h1>
+    <p class="subtitle">Kubernetes SRE Playground — 3-tier demo application</p>
+  </header>
+  <main>
+    <div class="status" id="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">Checking backend...</span>
+    </div>
+    <div id="content">
+      <p>Loading products...</p>
+    </div>
+  </main>
+  <script>
+    async function loadProducts() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      const content = document.getElementById('content');
+
+      try {
+        const health = await fetch('/api/products');
+        if (!health.ok) throw new Error('Backend returned ' + health.status);
+        const products = await health.json();
+
+        dot.className = 'dot ok';
+        text.textContent = 'Backend healthy — ' + products.length + ' products';
+
+        const rows = products.map(p =>
+          '<tr><td>' + p.id + '</td><td>' + p.name + '</td><td class="price">$' +
+          Number(p.price).toFixed(2) + '</td></tr>'
+        ).join('');
+
+        content.innerHTML =
+          '<table><thead><tr><th>ID</th><th>Product</th><th>Price</th></tr></thead><tbody>' +
+          rows + '</tbody></table>';
+      } catch (err) {
+        dot.className = 'dot bad';
+        text.textContent = 'Backend unreachable';
+        content.innerHTML = '<div class="error">Failed to load products: ' + err.message + '</div>';
+      }
+    }
+
+    loadProducts();
+    setInterval(loadProducts, 15000);
+  </script>
+</body>
+</html>

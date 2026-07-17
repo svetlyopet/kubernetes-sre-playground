@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: retail-shop-alerts
+  namespace: retail-shop
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: retail-shop
+      rules:
+        - alert: BackendDown
+          expr: up{job=~".*backend.*"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Backend service is down
+            description: No healthy backend targets found for 2 minutes.
+        - alert: HighErrorRate
+          expr: |
+            sum(rate(http_requests_total{code=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: High HTTP 5xx error rate
+            description: More than 5% of backend requests are failing.
+        - alert: DatabaseConnectionErrors
+          expr: increase(db_connection_errors_total[5m]) > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Database connection errors detected
+            description: Backend reported database connection failures.

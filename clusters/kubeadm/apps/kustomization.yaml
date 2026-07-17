@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../manifests/base
+
+images:
+  - name: retail-shop-backend
+    newName: retail-shop-backend
+    newTag: latest
+  - name: retail-shop-frontend
+    newName: retail-shop-frontend
+    newTag: latest

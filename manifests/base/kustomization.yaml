@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: retail-shop
+
+resources:
+  - namespace.yaml
+  - config/backend-config.yaml
+  - config/frontend-config.yaml
+  - config/postgresql-config.yaml
+  - config/backend-db-credentials.yaml
+  - config/postgresql-credentials.yaml
+  - backend/deployment.yaml
+  - backend/service.yaml
+  - frontend/deployment.yaml
+  - frontend/service.yaml
+  - postgresql/statefulset.yaml
+  - postgresql/service.yaml
+  - ingress.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: flux
+  app.kubernetes.io/part-of: retail-shop
+
+images:
+  - name: retail-shop-backend
+    newName: retail-shop-backend
+    newTag: latest
+  - name: retail-shop-frontend
+    newName: retail-shop-frontend
+    newTag: latest
